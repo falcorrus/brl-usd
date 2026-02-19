@@ -1,0 +1,46 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/build-enable-automatic-updates: 'false'
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+    run.googleapis.com/invoker-iam-disabled: 'true'
+  labels:
+    cloud.googleapis.com/location: us-west1
+  name: brl-ars
+  namespace: '880693825887'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '3'
+        autoscaling.knative.dev/minScale: '0'
+        run.googleapis.com/client-name: gcloud
+        run.googleapis.com/client-version: 550.0.0
+        run.googleapis.com/cpu-throttling: 'true'
+        run.googleapis.com/sessionAffinity: 'false'
+      labels:
+        run.googleapis.com/startupProbeType: Default
+    spec:
+      containerConcurrency: 80
+      containers:
+      - env:
+        - name: API_KEY
+          value: AIzaSyDodOo6iJhlRENbjMD1aSypaag4t0ZbjNE
+        image: us-west1-docker.pkg.dev/brl-usd/cloud-run-source-deploy/brl-ars@sha256:02548802698a39782ff26190f55eff1ac16274383e3f8958ef09ca131f8158fe
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 1
+          periodSeconds: 240,
+          tcpSocket:
+            port: 8080
+          timeoutSeconds: 240
+      serviceAccountName: 880693825887-compute@developer.gserviceaccount.com
+      timeoutSeconds: 300

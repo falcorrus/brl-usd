@@ -1,0 +1,5 @@
+{
+  "name": "BRL-ARS",
+  "description": "An application to display a currency converter and chart for BRL to USD exchange rates, with options to view daily data for the last 30 days or monthly average data for the last 12 months.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,77 @@
+# Google Cloud Function: getExchangeRubFunction
+
+Проект развернут тут: https://brl-ars-880693825887.us-west1.run.app/
+
+Используется для вытаскивания курса RUB в проекте [reloto.ru/brl](https://reloto.ru/brl). It was developed using ai.dev. 
+
+> https://brl-ars-880693825887.us-west1.run.app/
+
+Откуда она берет данные:
+
+  Функция получает свои данные путем веб-скрейпинга веб-сайта
+  https://www.bestchange.com/tether-trc20-to-tinkoff.html. Она специально
+  нацелена на таблицу, которая отображает курсы обмена Tether TRC20 (USDT) на
+  T-Bank RUB, и извлекает значение из столбца «Get» пятого перечисленного
+  обменника.
+
+  По сути, она автоматизирует процесс ручной проверки конкретного курса обмена
+   из определенной позиции в таблице на веб-сайте BestChange.
+
+
+
+Развернута на https://console.cloud.google.com/run?project=python-scripts-473019
+
+
+
+
+
+This project contains a Python script deployed as a Google Cloud Function that scrapes the BestChange website to retrieve the exchange rate of Tether TRC20 (USDT) to T-Bank RUB from the fifth row of the exchange rate table.
+
+## Deployment Details
+
+* **Function Name**: `getExchangeRubFunction`
+* **Google Cloud Project ID**: `python-scripts-473019`
+* **Runtime**: Python 3.9
+* **Trigger**: HTTP
+* **Entry Point**: `main` function in `main.py`
+
+## Invocation URL
+
+You can invoke this function via an HTTP GET request to the following URL:
+
+`https://us-central1-python-scripts-473019.cloudfunctions.net/getExchangeRubFunction`
+
+### Example using `curl`:
+
+```bash
+curl https://us-central1-python-scripts-473019.cloudfunctions.net/getExchangeRubFunction
+```
+
+This command will return the numerical exchange rate (e.g., `89.1533`).
+
+## Source Code
+
+The core logic is contained in `main.py` and its dependencies are listed in `requirements.txt`.
+
+## Локальная разработка
+
+Система стала чище. Для проекта Rub-usdt, когда решите им заняться, просто создайте новое окружение:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+Для запуска всего приложения (бэкенд + фронтенд) на порту 8080:
+```bash
+python3 main.py
+```
+
+Для запуска фронтенда в режиме разработки (на порту 3000):
+```bash
+cd frontend
+npm run dev
+```
+(Не забудьте, что для работы фронтенда в режиме разработки бэкенд должен быть запущен на порту 8080).
+
+---
