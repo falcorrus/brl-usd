@@ -1,13 +1,34 @@
-# Инструкция по Развертыванию (Deployment)
+# Инструкция по Развертыванию (Deployment) v3
 
 ## Предварительные требования
 *   Установленный `gcloud CLI`.
 *   Авторизация: `gcloud auth login`.
-*   Доступ к проектам `python-scripts-473019` (Backend) и `brl-usd` (Frontend).
+*   Доступ к проекту `brl-usd`.
 
-## 1. Развертывание Бэкенда (Cloud Function)
+## 🚀 Основной метод (Cloud Run - Unified)
 
-Команда выполняется из корневой папки проекта (где лежит `main.py`).
+Это рекомендуемый метод для развертывания всего приложения целиком. Команда выполняется из **корневой** папки проекта.
+
+```bash
+# 1. Собираем фронтенд
+cd frontend && npm install && npm run build && cd ..
+
+# 2. Обновляем статику
+rm -rf static/* && cp -r frontend/dist/* static/
+
+# 3. Деплоим в Cloud Run
+gcloud run deploy brl-ars \
+  --source=. \
+  --region=us-west1 \
+  --project=brl-usd \
+  --allow-unauthenticated
+```
+
+---
+
+## 🏗 Альтернативный метод (Legacy - Cloud Function)
+
+Если вам нужен только API для получения курса RUB (без интерфейса), вы можете развернуть только функцию.
 
 ```bash
 gcloud functions deploy getExchangeRubFunction \
@@ -21,40 +42,14 @@ gcloud functions deploy getExchangeRubFunction \
   --project=python-scripts-473019
 ```
 
-*   **Проверка**: Выполните `curl` к URL функции, чтобы убедиться, что она возвращает JSON.
-
-## 2. Развертывание Фронтенда (Cloud Run)
-
-Команда выполняется из корневой папки, указывая источник как `frontend` (или зайдите в папку `frontend`).
-
-**Важно**: Если сервис был создан через AI Studio, убедитесь, что отключены старые Volume Mounts (см. Troubleshooting).
-
-```bash
-gcloud run deploy brl-ars \
-  --source=frontend \
-  --region=us-west1 \
-  --project=brl-usd \
-  --allow-unauthenticated
-```
+---
 
 ## Troubleshooting (Решение проблем)
 
-### Проблема: Сайт не обновляется после деплоя
-**Причина**: Cloud Run может монтировать старую версию кода из Google Cloud Storage как внешний диск (Volume), перекрывая новый контейнер.
-**Решение**: Очистить volumes.
+### Проблема: Дизайн не отображается
+**Причина**: Tailwind не скомпилировался или старый CSS застрял в кэше.
+**Решение**: Убедитесь, что `npm run build` прошел без ошибок, и выполните жесткую перезагрузку в браузере (Ctrl+F5).
 
-```bash
-gcloud run services update brl-ars \
-  --region=us-west1 \
-  --project=brl-usd \
-  --clear-volume-mounts \
-  --clear-volumes
-```
-
-### Проблема: Ошибка с курсом RUB (NaN или ошибка парсинга)
-**Причина**: Бэкенд начал возвращать JSON, а старый фронтенд ждал число (или наоборот), либо кэширование.
-**Решение**:
-1. Убедиться, что обновлены **оба** компонента (и фронт, и бэк).
-2. Во фронтенде добавить параметр для сброса кэша (например, `?v=2`) к URL бэкенда.
-
-```
+### Проблема: Ошибка 404 на главной
+**Причина**: Папка `static/` пуста или в `main.py` неверно указан `static_folder`.
+**Решение**: Проверьте наличие `index.html` в папке `static` на сервере.
